@@ -15,7 +15,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
 FILES = ("index.html", "core.js", "app.js", "glossary.js", "sw.js", "manifest.webmanifest",
-         "icon-192.png", "icon-512.png", "apple-touch-icon.png")
+         "icon-192.png", "icon-512.png", "apple-touch-icon.png", "privacy.html")
 
 
 def build():

@@ -21,7 +21,6 @@ window.GLOSSARY = [
   [["goat cheese"], ["גבינת עיזים"]],
   [["butter"], ["חמאה"]],
   [["yogurt", "yoghurt"], ["יוגורט"]],
-  [["leben", "laban"], ["לבן"]],
   [["eshel"], ["אשל"]],
   [["sour cream"], ["שמנת חמוצה"]],
   [["sweet cream", "whipping cream", "cream"], ["שמנת מתוקה", "שמנת להקצפה", "שמנת"]],
@@ -416,4 +415,6 @@ window.GLOSSARY = [
   [["deli", "delicatessen"], ["מעדנייה", "מעדניה"]],
   [["bakery"], ["מאפייה", "מאפיה"]],
   [["butcher"], ["קצביה", "אטליז"]],
+  // leben last, so a bare לבן on a label reads as "white" (eggs, cheese); typing "leben" still finds it
+  [["leben", "laban"], ["לבן"]],
 ];
