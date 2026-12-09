@@ -11,8 +11,11 @@
 
 /* ---------- receipt: builds the list, no prices on the lines ---------- */
 .v4 .slot { height: 14px; border-radius: 8px; background: #2A332F; box-shadow: inset 0 3px 6px rgba(0,0,0,.5); margin: 0 -10px; position: relative; z-index: 2; }
-.v4 .receipt { position: relative; z-index: 1; margin: -7px 6px 12px; background: var(--paper); color: var(--ink); padding: 26px 24px 30px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 14px; box-shadow: 0 18px 30px -22px rgba(0,0,0,.5); }
-.v4 .receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -12px; height: 12px; background: conic-gradient(from 135deg at top, var(--paper) 90deg, #0000 0) top / 16px 12px repeat-x; }
+.v4 .receipt { position: relative; z-index: 1; margin: -7px 6px 12px; background: var(--paper); color: var(--ink); padding: 26px 24px 30px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 14px; margin-bottom: 20px; }
+/* torn edge: an irregular tear (repeating SVG); the shadow is on the wrapper so it follows the tear, not a box */
+.v4 .printer { position: relative; z-index: 5; filter: drop-shadow(0 12px 14px rgba(0,0,0,.16)) drop-shadow(0 1px 1px rgba(0,0,0,.10)); }
+.v4 .receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -15px; height: 16px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%22180%22%20height=%2216%22%20viewBox=%220%200%20180%2016%22%3E%3Cpolygon%20fill=%22%23fff%22%20points=%220,0%206.9,6.7%2015.8,0.4%2024.1,9.0%2029.4,3.0%2034.6,9.8%2040.1,0.5%2047.6,14.1%2053.3,1.3%2062.1,15.4%2070.6,2.4%2081.4,5.5%2091.6,1.7%2097.4,6.3%20104.3,4.9%20110.4,11.4%20119.2,2.2%20127.5,5.7%20132.9,1.2%20141.9,9.7%20148.8,3.5%20156.5,8.3%20166.3,4.2%20172.8,11.3%20180,6.7%20180,0%22/%3E%3C/svg%3E") left top / 180px 16px repeat-x; }
 .v4 .receipt[data-enter] { animation: v4print 520ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }   /* no clip left behind, so the list menu can overflow */
 @keyframes v4print { from { transform: translateY(-40px); clip-path: inset(0 0 100% 0); } to { transform: translateY(0); clip-path: inset(0 0 -20px 0); } }
 .v4 .r-head { text-align: center; }
@@ -191,6 +194,50 @@
 .v4 .lm-confirm .row { display: flex; gap: 6px; margin-top: 8px; }
 .v4 .act.danger { background: #B0442A; border-color: #B0442A; color: #fff; }
 
+/* introduction (first visit, and "How it works") */
+.v4 .intro { position: fixed; inset: 0; z-index: 4000; display: grid; place-items: center; padding: 16px; background: rgba(10, 16, 13, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  animation: v4fade 200ms ease both; }
+@keyframes v4fade { from { opacity: 0; } }
+.v4 .intro-card { width: min(440px, 100%); background: #fff; color: #1B2420; border-radius: 22px; box-shadow: 0 30px 80px -30px rgba(0,0,0,.6); overflow: hidden;
+  animation: v4card 260ms cubic-bezier(0.23,1,0.32,1) both; }
+@keyframes v4card { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+.v4 .intro-stage { background: #E4E8E5; background-image: radial-gradient(rgba(0,0,0,.04) 1px, transparent 1px); background-size: 6px 6px; height: 190px; display: grid; place-items: center; padding: 16px; overflow: hidden; }
+.v4 .intro-stage > * { animation: v4step 280ms cubic-bezier(0.23,1,0.32,1) both; }
+@keyframes v4step { from { opacity: 0; transform: translateY(8px); } }
+.v4 .intro-body { padding: 18px 22px 20px; }
+.v4 .intro-n { font-size: 12px; color: #66726C; font-weight: 500; }
+.v4 .intro h3 { font-family: "Bricolage Grotesque", Rubik, sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -.02em; margin: 4px 0 6px; }
+.v4 .intro p { margin: 0; font-size: 15px; color: #3C4843; line-height: 1.5; }
+.v4 .intro-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 10px; }
+.v4 .intro-dots { display: flex; gap: 6px; }
+.v4 .intro-dots i { width: 7px; height: 7px; border-radius: 99px; background: #CBD3CE; transition: width 220ms cubic-bezier(0.23,1,0.32,1), background-color 220ms ease; }
+.v4 .intro-dots i.on { width: 20px; background: #1D7449; }
+.v4 .intro-skip { border: 0; background: none; color: #66726C; font-size: 14px; padding: 6px 4px; }
+/* the little examples */
+.v4 .ex-receipt { background: #fff; width: 250px; padding: 12px 14px; font-family: "IBM Plex Mono", monospace; font-size: 13px; box-shadow: 0 10px 20px -14px rgba(0,0,0,.5); }
+.v4 .ex-receipt .in { border-bottom: 1.5px solid #1B2420; padding: 4px 0; color: #1B2420; }
+.v4 .ex-receipt .in b { color: #1D7449; }
+.v4 .ex-row { display: flex; justify-content: space-between; padding: 5px 0 0; font-family: Rubik, sans-serif; font-size: 14px; }
+.v4 .ex-row span:last-child { color: #66726C; font-size: 13px; }
+.v4 .ex-cards { display: flex; gap: 8px; }
+.v4 .ex-card { width: 108px; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 10px 20px -14px rgba(0,0,0,.5); font-family: Rubik, sans-serif; }
+.v4 .ex-card .b { background: var(--c); color: #fff; font-weight: 800; font-size: 13px; padding: 7px 9px; }
+.v4 .ex-card .t { font-weight: 800; font-size: 18px; padding: 6px 9px 8px; font-family: "Bricolage Grotesque", Rubik, sans-serif; }
+.v4 .ex-card.lead { outline: 2px solid #F2B705; }
+.v4 .ex-split { background: #fff; border-radius: 14px; width: 280px; padding: 10px 12px; box-shadow: 0 10px 20px -14px rgba(0,0,0,.5); font-family: Rubik, sans-serif; font-size: 13px; }
+.v4 .ex-split .r { display: grid; grid-template-columns: 70px 1fr 44px; gap: 8px; align-items: center; padding: 5px 0; }
+.v4 .ex-split .bar { height: 8px; border-radius: 99px; background: var(--c); transform-origin: left; animation: v4bar 600ms cubic-bezier(0.77,0,0.175,1) both 120ms; }
+@keyframes v4bar { from { transform: scaleX(0); } }
+.v4 .ex-map { position: relative; width: 260px; height: 150px; border-radius: 14px; overflow: hidden; background: #DDE6DF; box-shadow: 0 10px 20px -14px rgba(0,0,0,.5);
+  background-image: linear-gradient(90deg, rgba(255,255,255,.7) 2px, transparent 2px), linear-gradient(rgba(255,255,255,.7) 2px, transparent 2px); background-size: 38px 38px; }
+.v4 .ex-map .ring { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px; border-radius: 50%; border: 2px solid #1D7449; background: rgba(29,116,73,.08); }
+.v4 .ex-map .home { position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; margin: -12px; border-radius: 7px; background: #1B2420; color: #fff; display: grid; place-items: center; font-size: 13px; }
+.v4 .ex-map .pin { position: absolute; transform: none; background: var(--c); color: #fff; font-family: Rubik, sans-serif; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 8px; border: 2px solid #fff; }
+.v4 .ex-save { display: grid; gap: 8px; font-family: Rubik, sans-serif; font-size: 14px; }
+.v4 .ex-save .chip { background: #fff; border-radius: 12px; padding: 9px 12px; box-shadow: 0 10px 20px -14px rgba(0,0,0,.5); display: flex; justify-content: space-between; gap: 18px; width: 240px; }
+.v4 .ex-save .chip small { color: #66726C; }
+@media (prefers-reduced-motion: reduce) { .v4 .intro, .v4 .intro-card, .v4 .intro-stage > *, .v4 .ex-split .bar { animation: none; } }
+
 /* actions, tools, toast */
 .v4 .acts { display: flex; gap: 6px; }
 .v4 .act { border: 1px solid var(--rule); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center;
@@ -256,6 +303,35 @@
       </li>`;
     }).join("");
   }
+
+  // ---- introduction: five steps, shown on the first visit and from "How it works"
+  const INTRO = [
+    { h: "Write your list", p: "Type what you need in English or Hebrew. \"Milk\" means any milk; tap \"choose exact\" or the chips (French, 3%, 1 L…) when you want something specific.",
+      ex: `<div class="ex-receipt"><div class="in"><b>+</b> french butter</div><div class="ex-row"><span>milk · חלב</span><span>any</span></div><div class="ex-row"><span>חמאה צרפתית</span><span>exact</span></div></div>` },
+    { h: "See who's cheapest", p: "The three cheapest shops for your whole list within a 10 minute walk, with what each one is missing. They re-rank as you add things.",
+      ex: `<div class="ex-cards"><div class="ex-card lead" style="--c:#8C1D40"><div class="b">Tiv Taam 👑</div><div class="t">₪41</div></div><div class="ex-card" style="--c:#2E6FD8"><div class="b">Carrefour</div><div class="t">₪50</div></div><div class="ex-card" style="--c:#F29F05"><div class="b">AM:PM</div><div class="t">₪54</div></div></div>` },
+    { h: "Split it to save more", p: "Open \"Split the shop\" to see where each item is cheapest and what it saves to visit two or three shops.",
+      ex: `<div class="ex-split"><div class="r"><b>Carrefour</b><span class="bar" style="--c:#2E6FD8"></span><span>₪18</span></div><div class="r"><b>Be Pharm</b><span class="bar" style="--c:#00A0B0;width:55%"></span><span>₪10</span></div><div class="r"><b>Tiv Taam</b><span class="bar" style="--c:#8C1D40;width:38%"></span><span>₪7</span></div></div>` },
+    { h: "Walk there", p: "The map shows every shop within your walk. Tap a card or a pin for the route, the total there, and walking directions. Grey pins don't publish prices.",
+      ex: `<div class="ex-map"><div class="ring"></div><div class="home">⌂</div><span class="pin" style="--c:#8C1D40;left:58px;top:40px">Tiv Taam ₪41</span><span class="pin" style="--c:#2E6FD8;left:150px;top:92px">C</span><span class="pin" style="--c:#F29F05;left:170px;top:30px">am:pm</span></div>` },
+    { h: "Keep your lists", p: "Tap the list's name to start a new one, rename or delete it. \"Share list\" sends it as a link, and you can add this app to your home screen.",
+      ex: `<div class="ex-save"><div class="chip"><b>✓ Shopping list</b><small>6 items</small></div><div class="chip"><span>Shabbat dinner</span><small>12 items</small></div><div class="chip"><span>+ New list</span><small></small></div></div>` },
+  ];
+  let introStep = 0;
+  function introSeen() { try { return localStorage.getItem("tlvg-intro-seen") === "1"; } catch (e) { return true; } }
+  function showIntro(step) {
+    introStep = step || 0;
+    let el = $(".intro", root);
+    if (!el) { root.insertAdjacentHTML("beforeend", `<div class="intro" role="dialog" aria-modal="true" aria-labelledby="introH"><div class="intro-card"><div class="intro-stage"></div><div class="intro-body"></div></div></div>`); el = $(".intro", root); }
+    const s = INTRO[introStep], last = introStep === INTRO.length - 1;
+    $(".intro-stage", el).innerHTML = s.ex;
+    $(".intro-body", el).innerHTML = `<div class="intro-n">${introStep + 1} of ${INTRO.length}</div><h3 id="introH">${esc(s.h)}</h3><p>${esc(s.p)}</p>
+      <div class="intro-foot"><div class="intro-dots">${INTRO.map((_, i) => `<i class="${i === introStep ? "on" : ""}"></i>`).join("")}</div>
+        <div style="display:flex;gap:6px;align-items:center">${last ? "" : `<button class="intro-skip" data-intro="done">Skip</button>`}${introStep ? `<button class="act" data-intro="back">Back</button>` : ""}
+        <button class="act primary" data-intro="${last ? "done" : "next"}">${last ? "Start my list" : "Next"}</button></div></div>`;
+    $('[data-intro="' + (last ? "done" : "next") + '"]', el).focus();
+  }
+  function closeIntro() { try { localStorage.setItem("tlvg-intro-seen", "1"); } catch (e) {} const el = $(".intro", root); el && el.remove(); cmp && cmp.input.focus(); }
 
   // ---- colour theme: Auto follows the phone; Light/Dark are remembered on this device
   function themeNow() { try { const t = localStorage.getItem("tlvg-theme"); return t === "light" || t === "dark" ? t : "auto"; } catch (e) { return "auto"; } }
@@ -474,7 +550,7 @@
               <div class="seg" role="group" aria-label="Walking distance"><button data-w="10" aria-pressed="${S.walk === 10}">10 min walk</button><button data-w="14" aria-pressed="${S.walk === 14}">14 min</button></div>
               <div class="theme" role="group" aria-label="Colour theme">${["auto", "light", "dark"].map(t => `<button data-theme-set="${t}" aria-pressed="${themeNow() === t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join("")}</div>
               <label class="chk"><input type="checkbox" class="club" ${S.club ? "checked" : ""}> Club and card deals</label>
-              <div class="acts"><button class="act shareBtn">Share list</button>${LOCAL ? `<button class="act refreshBtn">Refresh prices</button>` : ""}</div></div></div>
+              <div class="acts"><button class="act howBtn">How it works</button><button class="act shareBtn">Share list</button>${LOCAL ? `<button class="act refreshBtn">Refresh prices</button>` : ""}</div></div></div>
           <div class="podium"></div>
           <div class="split"></div>
           <div class="mapcard"><div class="mapel"></div><div class="shopcard" data-state="closed"></div></div>
@@ -494,6 +570,20 @@
       setTimeout(() => { dropped = true; }, 1300);
       root.insertAdjacentHTML("beforeend", `<div class="toast" role="status"></div>`);
       renderSave();
+      // introduction
+      root.addEventListener("click", e => {
+        if (e.target.closest(".howBtn")) { showIntro(0); return; }
+        const b = e.target.closest("[data-intro]"); if (!b) return;
+        const a = b.dataset.intro;
+        if (a === "next") showIntro(introStep + 1); else if (a === "back") showIntro(introStep - 1); else closeIntro();
+      });
+      root.addEventListener("keydown", e => {
+        if (!$(".intro", root)) return;
+        if (e.key === "Escape") closeIntro();
+        else if (e.key === "ArrowRight" && introStep < INTRO.length - 1) showIntro(introStep + 1);
+        else if (e.key === "ArrowLeft" && introStep > 0) showIntro(introStep - 1);
+      });
+      if (!introSeen()) setTimeout(() => showIntro(0), 600);
       // theme + saved lists
       root.addEventListener("click", e => {
         const th = e.target.closest("[data-theme-set]"); if (th) { setTheme(th.dataset.themeSet); return; }

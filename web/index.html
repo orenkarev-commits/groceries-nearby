@@ -88,8 +88,10 @@ loadAll().then(() => {
     if (t) { t.textContent = added > 0 ? `Opened the shared list as "${curList().name}" (${added} item${added === 1 ? "" : "s"})` : "That shared list link is damaged";
       setTimeout(() => t.classList.add("show"), 400); setTimeout(() => t.classList.remove("show"), 2600); }
   }
-}).catch(() => {
-  document.getElementById("app").innerHTML = `<p class="boot">Couldn't load prices. ${LOCAL ? "Start the app with <b>python3 -m grocer.app</b>, then reload." : "Check the connection and reload."}</p>`;
+}).catch(err => {
+  console.error(err);
+  document.getElementById("app").innerHTML = `<div class="boot"><p>Couldn't load today's prices. ${LOCAL ? "Start the app with <b>python3 -m grocer.app</b>, then try again." : "Check the connection and try again."}</p>
+    <p><button onclick="location.reload()" style="border:0;background:#1D7449;color:#fff;border-radius:999px;padding:9px 18px;font-size:15px">Try again</button></p></div>`;
 });
 if ("serviceWorker" in navigator && !LOCAL) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

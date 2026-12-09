@@ -24,6 +24,20 @@ def build():
     os.makedirs(SITE)
     for name in FILES:
         shutil.copy(os.path.join(ROOT, "web", name), SITE)
+    # One build id for this version: scripts are loaded as file.js?v=BUILD and the offline cache is named after it,
+    # so a phone can never combine the page from one version with the engine from another.
+    import hashlib
+    h = hashlib.sha1()
+    for name in ("core.js", "app.js", "glossary.js", "index.html"):
+        h.update(open(os.path.join(SITE, name), "rb").read())
+    build_id = h.hexdigest()[:10]
+    page = open(os.path.join(SITE, "index.html")).read()
+    for js in ("glossary.js", "core.js", "app.js"):
+        page = page.replace('<script src="%s"></script>' % js, '<script src="%s?v=%s"></script>' % (js, build_id))
+    page = page.replace('register("sw.js")', 'register("sw.js?v=%s")' % build_id)
+    open(os.path.join(SITE, "index.html"), "w").write(page)
+    sw = open(os.path.join(SITE, "sw.js")).read().replace("__BUILD__", build_id)
+    open(os.path.join(SITE, "sw.js"), "w").write(sw)
     with open(os.path.join(ROOT, "data", "catalog.json")) as f:
         cat = json.load(f)
     cat["home"]["label"] = "Home"       # never publish the street address

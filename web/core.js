@@ -495,8 +495,22 @@ function importShared() {
 }
 
 // ---------- boot
+// Prices: up to 3 tries (mobile data drops out); the offline cache answers when there's no signal at all.
+async function fetchCatalog() {
+  let last;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch("catalog.json", { cache: "no-cache" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const c = await r.json();
+      if (!c || !Array.isArray(c.stores) || !Array.isArray(c.items)) throw new Error("bad price file");
+      return c;
+    } catch (e) { last = e; await new Promise(res => setTimeout(res, 800 * (i + 1))); }
+  }
+  throw last;
+}
 async function loadAll() {
-  const [c, store] = await Promise.all([fetch("catalog.json", { cache: "no-cache" }).then(r => r.json()), loadLists()]);
+  const [c, store] = await Promise.all([fetchCatalog(), loadLists()]);
   S.stores = c.stores; S.home = c.home; S.walkCfg = c.walk; S.items = c.items; S.generated = c.generated;
   S.byKey = new Map();
   for (const it of S.items) { it._h = norm(it.n + " " + (it.b || "")).toLowerCase(); S.byKey.set(it.k, it); }

@@ -1,10 +1,13 @@
 name: Daily prices
 
 # Runs on GitHub's servers every morning, so no computer needs to be on.
-# 04:30 UTC = 06:30 in Israel in winter, 07:30 in summer (GitHub may start it a little late).
+# GitHub often starts scheduled jobs hours late, so it is scheduled three times (odd minutes, off the busy
+# top of the hour); every run fetches fresh prices and merges the Mac's patch for chains that block GitHub.
 on:
   schedule:
-    - cron: "30 4 * * *"
+    - cron: "17 3 * * *"
+    - cron: "41 8 * * *"
+    - cron: "23 14 * * *"
   workflow_dispatch:
 
 permissions:
