@@ -357,7 +357,7 @@ function suggestionHTML(g, i, sel) {
       <div class="sg-side">${c ? `<span class="sg-from">from</span>${priceHTML(c.best.pr)}${pillHTML(c.best.s)}` : ""}</div></li>`; }
   if (g.type === "product") { const { it, best, n } = g.m; const gl = glossHe(it.n); const sz = sizeText(it);
     return `<li class="sg" role="option" data-i="${i}" aria-selected="${i === sel}"><div class="sg-main"><bdi class="sg-he" dir="rtl" lang="he">${esc(it.n)}</bdi>
-      <span class="sg-en">${gl.known ? esc(gl.text) : ""}<span class="sg-n">${gl.known ? " · " : ""}${sz ? esc(sz) + " · " : ""}${n} shop${n === 1 ? "" : "s"}</span></span></div>
+      ${gl.known ? `<span class="sg-en">${esc(gl.text)}</span>` : ""}<span class="sg-n">${sz ? esc(sz) + " · " : ""}${n} shop${n === 1 ? "" : "s"}</span></div>
       <div class="sg-side">${priceHTML(best.pr)}${pillHTML(best.s)}</div></li>`; }
   return `<li class="sg" role="option" data-i="${i}" aria-selected="true"><div class="sg-main"><span class="sg-kind">Note</span><span class="sg-en">${esc(g.text)}</span>
     <span class="sg-n">Not sold within ${S.walk} min; stays on the list unpriced</span></div></li>`;

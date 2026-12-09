@@ -49,8 +49,9 @@
 .v4 .ch-it { display: grid; gap: 1px; text-align: right; border: 0; background: none; padding: 7px 8px; border-radius: 8px; color: var(--ink); transition: background-color 160ms ease, transform 160ms cubic-bezier(0.23,1,0.32,1); }
 .v4 .ch-it:active { transform: scale(0.98); }
 @media (hover: hover) and (pointer: fine) { .v4 .ch-it:hover { background: var(--leaf-soft); } }
-.v4 .ch-he { font-size: 14px; font-weight: 500; }
-.v4 .ch-en { font-size: 12px; color: var(--muted); text-align: left; }
+.v4 .ch-he { font-size: 15px; font-weight: 500; }
+.v4 .ch-en { font-size: 15px; font-weight: 500; color: var(--ink); opacity: .78; text-align: left; white-space: normal; }
+.v4 .ch-meta { font-size: 12px; color: var(--muted); text-align: left; }
 .v4 .tools { display: flex; gap: 3px; }
 .v4 .tb { border: 1px solid var(--rule); background: var(--paper); width: 28px; height: 28px; border-radius: 6px; font-family: Rubik, sans-serif; color: var(--ink); transition: transform 160ms cubic-bezier(0.23,1,0.32,1), border-color 160ms ease; }
 @media (hover: hover) and (pointer: fine) { .v4 .tb:hover { border-color: var(--ink); } }
@@ -376,7 +377,7 @@
     if (!c.length) return `<div class="chooser"><p class="ch-empty">Nothing matching is sold within your walk.</p></div>`;
     return `<div class="chooser"><p class="ch-head">Pick the one you want</p>${c.map(m => { const g = glossHe(m.it.n); const sz = sizeText(m.it);
       return `<button class="ch-it" data-k="${esc(m.it.k)}"><bdi dir="rtl" lang="he" class="ch-he">${esc(m.it.n)}</bdi>
-        <span class="ch-en">${g.known ? esc(g.text) : ""}${sz ? `${g.known ? " · " : ""}${esc(sz)}` : ""} · ${m.n} shop${m.n === 1 ? "" : "s"}</span></button>`; }).join("")}</div>`;
+        ${g.known ? `<span class="ch-en">${esc(g.text)}</span>` : ""}<span class="ch-meta">${sz ? esc(sz) + " · " : ""}${m.n} shop${m.n === 1 ? "" : "s"}</span></button>`; }).join("")}</div>`;
   }
   function pinExact(id, k) {
     const l = S.list.find(x => lineId(x) === id); const it = S.byKey.get(k); if (!l || !it) return;
