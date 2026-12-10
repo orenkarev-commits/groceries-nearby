@@ -46,6 +46,7 @@ GLOSSARY.forEach((row, i) => {
   row[0].forEach(e => { if (!EN.has(e.toLowerCase())) EN.set(e.toLowerCase(), i); });
   row[1].forEach(h => { const k = norm(h); if (k.length >= 2 && !HE.has(k)) HE.set(k, i); });
 });
+GLOSSARY.forEach((row, i) => { const k = norm(row[1][0]); const cur = HE.get(k); if (cur !== undefined && cur !== i && GLOSSARY[cur][1][0] !== row[1][0] && GLOSSARY[cur][1].length > 6) HE.set(k, i); });
 const PREFIX = /^(ו|ה|ב|ל|מ|ש|כ|וה|שה|וב|ול|ומ)(?=.{2,})/;
 function heLookup(t) { t = norm(t).replace(/[,.()]/g, ""); if (HE.has(t)) return HE.get(t); const s = t.replace(PREFIX, ""); return HE.has(s) ? HE.get(s) : undefined; }
 const UNIT_EN = [[/ק"ג|קילוגרם|קילו/g, "kg"], [/מ"ל|מיליליטר|מל(?=\b|$)/g, "ml"], [/ליטר|ל'/g, "L"], [/גרם|גר'|גר(?=\b|$)|ג'/g, "g"], [/יח'|יחידות|יחידה|יח(?=\b|$)/g, " pcs"]];
@@ -61,6 +62,8 @@ function glossHe(text) {
     if (!isHeb(t)) { out.push(t); continue; }
     total++; if (out[out.length - 1] !== "…") out.push("…");
   }
+  // "fitness (cereal)" on its own says what a brand is; inside a product name the brand alone reads better
+  if (total > 1) for (let k = 0; k < out.length; k++) out[k] = out[k].replace(/ \([^)]*\)$/, "");
   return { text: out.join(" ").replace(/\s+/g, " ").trim(), known, total, parts: out };
 }
 // Hebrew puts the noun first ("חמאה צרפתית"), English last ("french butter"): flip the phrases for a short label.
@@ -93,7 +96,7 @@ function parseQuery(q) {
   const flushEn = () => {
     if (!buf.length) return;
     glossEn(buf.join(" ")).groups.forEach(x => groups.push(x.idx !== undefined
-      ? { label: x.label, he: GLOSSARY[x.idx][1][0], alts: GLOSSARY[x.idx][1].map(a => norm(a).toLowerCase()).filter(a => a.length >= 2 || /^[a-z]$/.test(a)) }
+      ? { label: x.label, he: GLOSSARY[x.idx][1][0], alts: GLOSSARY[x.idx][1].map(a => norm(a).toLowerCase()).filter(a => a.length >= 2 || /^[a-z]$/.test(a)), not: GLOSSARY[x.idx][2] }
       : { label: x.label, alts: [x.label.toLowerCase()], literal: true }));
     buf = [];
   };
@@ -144,12 +147,16 @@ function perUnit(price, it) {
 }
 const dealText = pr => pr[2] > 1 ? `${pr[2]} for ${ils(pr[1] * pr[2])}` : ils(pr[1]);
 function priceHTML(pr) { const u = unitBest(pr); return u.deal ? `<span class="p-tag${pr[5] ? " club" : ""}" title="${esc(pr[3])}">${dealText(pr)}</span>` : `<span class="p-num">${ils(pr[0])}</span>`; }
+const isWordEnd = (h, j) => j >= h.length || /[\s\-,.()0-9%'"]/.test(h[j]);
+const hit = (h, a) => { if (a.length > 4) return h.includes(a);
+  for (let j = h.indexOf(a); j !== -1; j = h.indexOf(a, j + 1)) if ((j === 0 || h[j - 1] === " ") && (a.length === 4 || isWordEnd(h, j + a.length))) return true; return false; };
+const groupHit = (h, g) => g.alts.some(a => hit(h, a)) && !(g.not && g.not.some(x => h.includes(x)));
 function matches(groups, startOnly, must, optional) {
   if (!groups || !groups.length) return [];
   const ids = new Set(inRange().map(s => s.id)); const out = [];
   for (const it of S.items) {
     const h = it._h; let ok = true;
-    for (const g of groups) { if (!g.alts.some(a => h.includes(a))) { ok = false; break; } }
+    for (const g of groups) { if (!groupHit(h, g)) { ok = false; break; } }
     if (!ok || !passMust(it, must)) continue;
     const start = groups[0].alts.some(a => h.startsWith(a));
     if (startOnly && !start) continue;
@@ -165,7 +172,7 @@ function matches(groups, startOnly, must, optional) {
 function refineChips(ms, groups, must) {
   const pool = ms.slice(0, 400); const total = pool.length; if (total < 3) return [];
   const have = new Set((must || []).map(f => f.key));
-  const qa = new Set(groups.flatMap(g => g.alts));
+  const qa = new Set(groups.flatMap(g => g.alts.length > 6 ? g.alts.slice(0, 1) : g.alts));
   const words = new Map(), pcts = new Map(), sizes = new Map();
   const bump = (m, k, v) => { const e = m.get(k) || { ...v, n: 0 }; e.n++; m.set(k, e); };
   for (const { it } of pool) {
@@ -192,8 +199,12 @@ function refineChips(ms, groups, must) {
   }
   const useful = m => [...m.values()].filter(c => c.n >= 2 && c.n < total && !have.has(c.key)).sort((a, b) => b.n - a.n);
   // known words first (they have English), then the most common unknown ones
-  const w = useful(words); const known = w.filter(c => c.en), unk = w.filter(c => !c.en);
-  return [...known.slice(0, 6), ...unk.slice(0, Math.max(0, 4 - Math.min(4, known.length))), ...useful(pcts).slice(0, 3), ...useful(sizes).slice(0, 4)];
+  const catAlts = new Set(groups.filter(g => g.alts.length > 6).flatMap(g => g.alts.slice(1)));
+  const catHe = new Set(groups.filter(g => g.alts.length > 6).map(g => g.alts[0]));
+  const w = useful(words).filter(c => !c.alts.some(a => catHe.has(a)));
+  const isBrand = c => c.alts.some(a => catAlts.has(a));
+  const brands = w.filter(isBrand), known = w.filter(c => c.en && !isBrand(c)), unk = w.filter(c => !c.en && !isBrand(c));
+  return [...brands.slice(0, 8), ...known.slice(0, brands.length ? 3 : 6), ...unk.slice(0, Math.max(0, 4 - Math.min(4, known.length))), ...useful(pcts).slice(0, 3), ...useful(sizes).slice(0, 4)];
 }
 const chipLabel = c => c.en && c.he ? `${c.en} · ${c.he}` : (c.en || c.he);
 const PROCESSED = ["מרוסק", "רסק", "רוטב", "שימורי", "מיובש", "יבשות", "ממרח", "חטיף", "בטעם", "טעם ", "אבקת", "מחית", "תרכיז", "משקה", "קפוא", "פריכיות", "מעדן", "כיף כף", "מקולפ", "חתוכ", "מבושל", "ממולא", "כבושים", "חמוצ", "קוביות", "מוחמצ", "2.5 a", "a 2.5"];
