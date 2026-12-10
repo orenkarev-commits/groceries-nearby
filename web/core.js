@@ -90,6 +90,13 @@ function glossEn(text) {
 // A query (English, Hebrew, or both mixed) becomes groups of alternatives that must appear in a product name.
 // English words the glossary doesn't know become optional (they rank results, never empty them), unless
 // nothing else in the query was understood (then they're matched literally, e.g. a Latin brand on the label).
+// a Hebrew word also finds its other spellings (צ'דר / צדר), but only for small rows, so גבינה stays גבינה and doesn't become every cheese brand
+function heSpellings(t) {
+  const a = [t.toLowerCase()]; if (!isHeb(t)) return a;
+  const i = heLookup(t); const forms = i === undefined ? [] : GLOSSARY[i][1];
+  if (forms.length && forms.length <= 4 && forms.every(f => !f.includes(" "))) forms.forEach(f => { const k = norm(f).toLowerCase(); if (k.length >= 2 && !a.includes(k)) a.push(k); });
+  return a;
+}
 function parseQuery(q) {
   q = norm(q); if (!q) return null;
   const groups = []; let buf = [];
@@ -101,7 +108,7 @@ function parseQuery(q) {
     buf = [];
   };
   for (const t of q.split(" ")) {
-    if (isHeb(t) || /\d/.test(t)) { flushEn(); groups.push({ label: t, he: isHeb(t) ? t : "", alts: [t.toLowerCase()], native: true }); }
+    if (isHeb(t) || /\d/.test(t)) { flushEn(); groups.push({ label: t, he: isHeb(t) ? t : "", alts: heSpellings(t), native: true }); }
     else buf.push(t);
   }
   flushEn();
