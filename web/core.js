@@ -226,7 +226,7 @@ function termCandidates(line) {
   if (plain.length) c = plain;
   // fresh produce is sold loose by the kilo; when shops have it, that's what a general item means
   const loose = c.filter(m => /קילו/.test(m.it.u || "") && m.it.q === 1 && m.it.n.split(" ").length <= 3);
-  if (loose.length >= 2) c = loose;
+  if (loose.length >= 2 && loose.length * 2 >= c.length) c = loose;   // only when most matches are sold loose (bananas), not when a couple are (cheddar by weight)
   S.termCache.set(key, c); return c;
 }
 function priceAt(line, s) {
