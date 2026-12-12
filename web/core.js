@@ -216,9 +216,9 @@ function refineChips(ms, groups, must) {
 const chipLabel = c => c.en && c.he ? `${c.en} · ${c.he}` : (c.en || c.he);
 const PROCESSED = ["מרוסק", "רסק", "רוטב", "שימורי", "מיובש", "יבשות", "ממרח", "חטיף", "בטעם", "טעם ", "אבקת", "מחית", "תרכיז", "משקה", "קפוא", "פריכיות", "מעדן", "כיף כף", "מקולפ", "חתוכ", "מבושל", "ממולא", "כבושים", "חמוצ", "קוביות", "מוחמצ", "2.5 a", "a 2.5"];
 function termCandidates(line) {
-  const key = line.alts.join("|") + "/" + JSON.stringify(line.must || []) + "/" + S.walk + "/" + S.club;
+  const key = line.alts.join("|") + "/" + JSON.stringify(line.gnot || "") + "/" + JSON.stringify(line.must || []) + "/" + S.walk + "/" + S.club;
   if (S.termCache.has(key)) return S.termCache.get(key);
-  const groups = line.galts ? line.galts.map(a => ({ alts: a })) : (line.groups || [{ alts: line.alts }]);
+  const groups = line.galts ? line.galts.map((a, i) => ({ alts: a, not: line.gnot && line.gnot[i] || undefined })) : (line.groups || [{ alts: line.alts }]);
   let c = matches(groups, true, line.must); if (!c.length) c = matches(groups, false, line.must);
   // "tomatoes" means fresh tomatoes: drop processed or flavoured versions unless the words asked for them
   const asked = (line.alts.join(" ") + " " + (line.he || "")).toLowerCase();
@@ -330,7 +330,7 @@ function addFromSuggestion(g) {
     const sig = l => JSON.stringify([l.galts || [l.alts], l.must || []]);
     const mine = JSON.stringify([g.galts, g.must || []]);
     line = S.list.find(l => l.alts && sig(l) === mine);
-    if (line) line.qty++; else { line = { id: uid(), qty: 1, en: g.en, he: g.he, alts: g.alts, galts: g.galts, must: g.must && g.must.length ? g.must : undefined }; S.list.push(line); }
+    if (line) line.qty++; else { line = { id: uid(), qty: 1, en: g.en, he: g.he, alts: g.alts, galts: g.galts, gnot: g.gnot && g.gnot.some(Boolean) ? g.gnot : undefined, must: g.must && g.must.length ? g.must : undefined }; S.list.push(line); }
   } else if (g.type === "product") {
     const k = g.m.it.k; line = S.list.find(l => l.k === k);
     if (line) line.qty++; else { line = { k, n: g.m.it.n, qty: 1 }; S.list.push(line); }
@@ -357,7 +357,7 @@ function buildSuggestions(q, must) {
     // chips come from the products that really are the thing (name starts with it), not ones that only mention it
     var chipPool = matches(pq.groups, true, must); if (chipPool.length < 3) chipPool = ms;
     const lb = label(base, pq.he);
-    const term = { type: "term", en: lb.en, he: lb.he, groups: pq.groups, alts: pq.groups[0].alts, galts: pq.groups.map(g => g.alts), must };
+    const term = { type: "term", en: lb.en, he: lb.he, groups: pq.groups, alts: pq.groups[0].alts, galts: pq.groups.map(g => g.alts), gnot: pq.groups.map(g => g.not || null), must };
     const cands = matches(pq.groups, true, must);
     term.cheap = (cands.length ? cands : ms).reduce((a, b) => (!a || b.best.v < a.best.v) ? b : a, null);
     term.count = (cands.length ? cands : ms).length;
