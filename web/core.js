@@ -123,7 +123,8 @@ function parseQuery(q) {
 }
 
 // ---------- narrowing filters ("must"): plain data, so they can be saved with a list item and shared
-const UNIT_CLASS = u => /גרם/.test(u) ? "g" : /קילו/.test(u) ? "kg" : /מיליליטר|מ"ל/.test(u) ? "ml" : /ליטר/.test(u) ? "L" : /יחיד/.test(u) ? "pcs" : "";
+// kilo before gram: "קילוגרם" contains "גרם" (found by the tests, 18 Dec 2026)
+const UNIT_CLASS = u => /קילו|ק"ג/.test(u) ? "kg" : /גרם/.test(u) ? "g" : /מיליליטר|מ"ל/.test(u) ? "ml" : /ליטר/.test(u) ? "L" : /יחיד/.test(u) ? "pcs" : "";
 function passMust(it, must) {
   if (!must || !must.length) return true;
   return must.every(f => f.type === "size" ? (it.q === f.q && UNIT_CLASS(it.u || "") === f.u) : f.alts.some(a => it._h.includes(a)));
@@ -148,7 +149,7 @@ function offer(pr, n = 1) {
 const unitBest = pr => (pr.length > 1 && (!pr[5] || S.club)) ? { v: pr[1], pr, deal: true } : { v: pr[0], pr, deal: false };
 function perUnit(price, it) {
   const q = it.q, u = it.u || ""; if (!q || q <= 0) return null;
-  if (/גרם/.test(u)) return { v: price / q * 100, l: "100 g" }; if (/קילו/.test(u)) return { v: price / q, l: "kg" };
+  if (/קילו|ק"ג/.test(u)) return { v: price / q, l: "kg" }; if (/גרם/.test(u)) return { v: price / q * 100, l: "100 g" };
   if (/מיליליטר|מ"ל/.test(u)) return { v: price / q * 1000, l: "L" }; if (/ליטר/.test(u)) return { v: price / q, l: "L" };
   if (/יחיד/.test(u) && q > 1) return { v: price / q, l: "unit" }; return null;
 }
@@ -157,7 +158,7 @@ function priceHTML(pr) { const u = unitBest(pr); return u.deal ? `<span class="p
 const isWordEnd = (h, j) => j >= h.length || /[\s\-,.()0-9%'"]/.test(h[j]);
 const hit = (h, a) => { if (a.length > 4) return h.includes(a);
   for (let j = h.indexOf(a); j !== -1; j = h.indexOf(a, j + 1)) if ((j === 0 || h[j - 1] === " ") && (a.length === 4 || isWordEnd(h, j + a.length))) return true; return false; };
-const groupHit = (h, g) => g.alts.some(a => hit(h, a)) && !(g.not && g.not.some(x => h.includes(x)));
+const groupHit = (h, g) => g.alts.some(a => hit(h, a)) && !(g.not && g.not.some(x => hit(h, x)));
 function matches(groups, startOnly, must, optional) {
   if (!groups || !groups.length) return [];
   const ids = new Set(inRange().map(s => s.id)); const out = [];

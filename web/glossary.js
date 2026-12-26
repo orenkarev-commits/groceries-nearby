@@ -766,4 +766,17 @@ window.GLOSSARY = [
   [["whole chicken"], ["עוף שלם"], ["קפוא", "קפואה", "קפואים", "צמחוני", "טבעוני", "הצומח"]],
   [["frozen vegetables"], ["ירקות קפואים"]],
   [["canned tomatoes"], ["עגבניות מרוסקות", "רסק עגבניות"]],
+  // Added 2026-12-26: canned goods, stock and broth, and brands people asked for (Demae)
+  [["canned mushrooms", "canned mushroom", "tinned mushrooms", "mushrooms in brine", "jarred mushrooms"], ["שימורי פטריות", "פטריות חתוכות", "פטריות שלמות", "פטריות פרוסות", "פטריות בשימור", "פטריות במי מלח"], ["טרי", "טריים", "במשקל", "מגש"]],
+  [["chicken stock", "chicken broth", "chicken bouillon", "chicken soup powder", "chicken stock cubes"], ["ציר עוף", "מרק עוף", "אבקת מרק עוף", "אבקת מרק בטעם עוף", "קוביות מרק עוף", "מרק בטעם עוף"], ["נודלס", "בכוס", "מנה חמה"]],
+  [["beef stock", "beef broth", "beef bouillon"], ["ציר בקר", "מרק בקר", "אבקת מרק בקר", "מרק בטעם בקר"], ["נודלס", "בכוס", "מנה חמה"]],
+  [["vegetable stock", "vegetable broth", "veg stock"], ["ציר ירקות", "מרק ירקות", "אבקת מרק ירקות"], ["נודלס", "בכוס", "מנה חמה"]],
+  [["stock", "broth", "bouillon", "soup powder", "stock cubes"], ["ציר", "אבקת מרק", "קוביות מרק"], ["נודלס", "בכוס"]],
+  [["canned corn", "tinned corn", "sweetcorn tin"], ["תירס גרעינים", "תירס מתוק", "שימורי תירס"], ["קפוא", "קלחים", "פופקורן"]],
+  [["canned chickpeas", "tinned chickpeas"], ["גרגירי חומוס", "חומוס גרגרים", "חומוס בשימור"]],
+  [["canned beans", "baked beans"], ["שעועית בשימור", "שעועית ברוטב", "שעועית לבנה ברוטב"]],
+  [["canned peas"], ["אפונה בשימור", "אפונה וגזר", "שימורי אפונה"], ["קפוא"]],
+  [["canned", "tinned", "canned food"], ["שימורי", "שימורים", "בשימור"]],
+  [["in brine"], ["במי מלח", "בתמלחת"]],
+  [["demae ramen", "demae", "nissin"], ["דאמה", "ניסין"]],
 ];
