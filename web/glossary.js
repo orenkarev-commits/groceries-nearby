@@ -622,7 +622,7 @@ window.GLOSSARY = [
   [["meatballs"], ["קציצות"]],
   [["salad"], ["סלט"]],
   [["matcha"], ["מאצה"]],
-  [["mocha"], ["מוקה"]],
+  [["mocha", "moka", "mocca", "mokka"], ["מוקה", "מוקא"]],
   [["energy drink"], ["משקה אנרגיה"]],
   [["sparkling", "fizzy"], ["מוגז", "מוגזים"]],
   [["cider"], ["סיידר"]],
